@@ -26,7 +26,7 @@ export class ApiError extends Error {
 }
 
 interface RequestOptions {
-  method: 'GET' | 'POST';
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE';
   query?: Record<string, string>;
   body?: unknown;
   /** Session token, sent as a Bearer Authorization header. */
@@ -62,4 +62,12 @@ export function getJson<T>(path: string, query: Record<string, string> = {}, tok
 
 export function postJson<T>(path: string, body?: unknown, token?: string | null): Promise<T> {
   return request<T>(path, { method: 'POST', body: body ?? {}, token });
+}
+
+export function putJson<T>(path: string, body: unknown, token?: string | null): Promise<T> {
+  return request<T>(path, { method: 'PUT', body, token });
+}
+
+export function deleteRequest(path: string, token?: string | null): Promise<void> {
+  return request<void>(path, { method: 'DELETE', token });
 }

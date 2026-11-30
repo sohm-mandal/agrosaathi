@@ -80,12 +80,12 @@ class CatalogApiTest {
 
         mvc.perform(get("/api/v1/documents").param("lang", "hi"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].code").value("hd-3226"))
-                .andExpect(jsonPath("$[0].title").value("गेहूं HD-3226"));
+                .andExpect(jsonPath("$[?(@.code == 'hd-3226')].title").value("गेहूं HD-3226"))
+                .andExpect(jsonPath("$[?(@.code == 'how-to-use')]", hasSize(1)));
 
         mvc.perform(get("/api/v1/documents").param("lang", "pa"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(0)));
+                .andExpect(jsonPath("$[?(@.code == 'hd-3226')]", hasSize(0)))
+                .andExpect(jsonPath("$[?(@.code == 'how-to-use')].title").value("ਖੇਤੀ ਸਾਥੀ ਦੀ ਵਰਤੋਂ"));
     }
 }

@@ -16,6 +16,9 @@ public class Crop {
     @Column(nullable = false, unique = true, length = 64)
     private String code;
 
+    @Column(nullable = false)
+    private boolean active = true;
+
     protected Crop() {
     }
 
@@ -30,5 +33,13 @@ public class Crop {
 
     public String getCode() {
         return code;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

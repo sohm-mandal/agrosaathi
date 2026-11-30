@@ -6,7 +6,9 @@ import { useCrops, useDocuments } from '../../src/api/queries';
 import { AppText } from '../../src/components/AppText';
 import { DocumentRow } from '../../src/components/DocumentRow';
 import { Heading } from '../../src/components/Heading';
+import { HelplineCard } from '../../src/components/HelplineCard';
 import { QueryState } from '../../src/components/QueryState';
+import { SeasonCard } from '../../src/components/SeasonCard';
 import { SpeakButton } from '../../src/components/SpeakButton';
 import { TopicTile } from '../../src/components/TopicTile';
 import { useLanguage, useT } from '../../src/i18n/useT';
@@ -69,6 +71,8 @@ export default function HomeScreen() {
           </View>
         )}
 
+        <SeasonCard />
+
         <View style={styles.section}>
           <Heading text={t('topics')} size="section" />
           <View style={styles.grid}>
@@ -96,6 +100,8 @@ export default function HomeScreen() {
             <DocumentRow key={document.id} document={document} />
           ))}
         </View>
+
+        <HelplineCard />
       </ScrollView>
     </SafeAreaView>
   );

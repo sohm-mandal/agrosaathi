@@ -24,6 +24,24 @@ export function useCrops(language: LanguageCode) {
   });
 }
 
+export interface FarmerVideo {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  expertName: string;
+  youtubeVideoId: string;
+  publishedBy: string | null;
+  publishedAt: string | null;
+}
+
+export function useVideos(language: LanguageCode) {
+  return useQuery({
+    queryKey: ['videos', language],
+    queryFn: () => getJson<FarmerVideo[]>('/api/v1/videos', { lang: language }),
+  });
+}
+
 export function useDocuments(language: LanguageCode) {
   return useQuery({
     queryKey: ['documents', language],

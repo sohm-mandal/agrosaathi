@@ -88,11 +88,26 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public MeResponse currentUser(String authorization) {
-        AppUser user = sessions
+        AppUser user = requireUser(authorization);
+        return new MeResponse(user.getId(), user.getPhone());
+    }
+
+    /** Resolves the logged-in user from an Authorization header, or throws {@link UnauthorizedException}. */
+    @Transactional(readOnly = true)
+    public AppUser requireUser(String authorization) {
+        return sessions
                 .findByTokenHashAndExpiresAtAfter(hashToken(bearerToken(authorization)), LocalDateTime.now(clock))
                 .map(AuthSession::getUser)
                 .orElseThrow(UnauthorizedException::new);
-        return new MeResponse(user.getId(), user.getPhone());
+    }
+
+    /** A missing header is anonymous. A present but invalid token is rejected. */
+    @Transactional(readOnly = true)
+    public AppUser optionalUser(String authorization) {
+        if (authorization == null || authorization.isBlank()) {
+            return null;
+        }
+        return requireUser(authorization);
     }
 
     @Transactional

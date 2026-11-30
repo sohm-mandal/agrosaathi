@@ -1,22 +1,29 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { postJson } from '../../src/api/client';
 import { AppText } from '../../src/components/AppText';
 import { BigButton } from '../../src/components/BigButton';
 import { Heading } from '../../src/components/Heading';
 import { Icon } from '../../src/components/Icon';
 import { SpeakButton } from '../../src/components/SpeakButton';
-import { useT } from '../../src/i18n/useT';
-import { useIsLoggedIn } from '../../src/state/auth';
+import { TextField } from '../../src/components/TextField';
+import { useLanguage, useT } from '../../src/i18n/useT';
+import { useAuth, useIsLoggedIn } from '../../src/state/auth';
 import { radius, spacing, useColors, useThemedStyles, type Palette } from '../../src/theme';
 
 export default function AskScreen() {
   const t = useT();
+  const language = useLanguage();
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
   const loggedIn = useIsLoggedIn();
-  const notice = loggedIn ? t('askComingSoon') : t('askNeedsLogin');
+  const token = useAuth((state) => state.token);
+  const [question, setQuestion] = useState('');
+  const [sent, setSent] = useState(false);
+  const notice = loggedIn ? (sent ? t('askSent') : t('askComingSoon')) : t('askNeedsLogin');
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -31,7 +38,30 @@ export default function AskScreen() {
           </AppText>
           <SpeakButton text={notice} />
         </View>
-        {loggedIn ? null : <BigButton label={t('logIn')} onPress={() => router.push('/login')} />}
+        {loggedIn ? (
+          <>
+            <TextField
+              value={question}
+              onChangeText={setQuestion}
+              placeholder={t('askPrompt')}
+              accessibilityLabel={t('askPrompt')}
+              multiline
+              maxLength={500}
+            />
+            <BigButton
+              label={t('askSend')}
+              disabled={question.trim().length === 0}
+              onPress={() => {
+                void postJson('/api/v1/questions', { text: question.trim(), lang: language }, token).then(() => {
+                  setQuestion('');
+                  setSent(true);
+                });
+              }}
+            />
+          </>
+        ) : (
+          <BigButton label={t('logIn')} onPress={() => router.push('/login')} />
+        )}
       </View>
     </SafeAreaView>
   );

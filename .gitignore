@@ -2,6 +2,8 @@
 build/
 out/
 node_modules/
+.next/
+data/
 .ai/
 .cursor/
 .env

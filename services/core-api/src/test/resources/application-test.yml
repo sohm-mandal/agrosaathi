@@ -9,3 +9,15 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB
+
+agro:
+  storage:
+    dir: build/test-storage
+    max-pdf-bytes: 4096
+    max-video-bytes: 8192
+  youtube:
+    api-key: ""

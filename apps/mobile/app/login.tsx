@@ -99,7 +99,7 @@ export default function LoginScreen() {
     verifyOtp.mutate(
       { digits, code },
       {
-        onSuccess: leaveLogin,
+        onSuccess: () => router.replace('/setup'),
         onError: (error) => setErrorKey(errorKeyFor(error)),
       },
     );

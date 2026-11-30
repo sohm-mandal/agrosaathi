@@ -1,7 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { useEffect } from 'react';
 
 import { useAuth } from '../state/auth';
+import { usePrefs } from '../state/prefs';
 import { ApiError, getJson, postJson } from './client';
 
 /** Matches core-api's com.agro.auth.OtpRequestResponse. */
@@ -50,10 +52,16 @@ export function useVerifyOtp() {
   });
 }
 
+/** Drops the session and the saved language, then opens the welcome page. */
+function returnToWelcome(): void {
+  useAuth.getState().signOut();
+  usePrefs.getState().clearLanguage();
+  router.replace('/onboarding/welcome');
+}
+
 /** Ends the session on the server when possible, and always on this device. */
 export function useLogout() {
   const token = useAuth((state) => state.token);
-  const signOut = useAuth((state) => state.signOut);
 
   return useMutation({
     mutationFn: async () => {
@@ -63,14 +71,13 @@ export function useLogout() {
         // Offline or already expired: the device still logs out.
       }
     },
-    onSettled: signOut,
+    onSettled: returnToWelcome,
   });
 }
 
 /** Checks the saved session with the server and logs out if it has expired. */
 export function useSessionCheck() {
   const token = useAuth((state) => state.token);
-  const signOut = useAuth((state) => state.signOut);
   const me = useQuery({
     queryKey: ['me', token],
     queryFn: () => getJson<Me>('/api/v1/me', {}, token),
@@ -80,6 +87,6 @@ export function useSessionCheck() {
 
   const expired = me.error instanceof ApiError && me.error.status === 401;
   useEffect(() => {
-    if (expired) signOut();
-  }, [expired, signOut]);
+    if (expired) returnToWelcome();
+  }, [expired]);
 }

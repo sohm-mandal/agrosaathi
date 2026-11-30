@@ -1,5 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+
+import { getJson } from '../../src/api/client';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '../../src/components/AppText';
@@ -16,6 +19,14 @@ export default function LanguageScreen() {
   const setLanguage = usePrefs((state) => state.setLanguage);
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
+  const enabled = useQuery({
+    queryKey: ['languages'],
+    queryFn: () => getJson<{ code: string }[]>('/api/v1/languages'),
+  });
+  const shown = LANGUAGES.filter(
+    (language) =>
+      !enabled.data || enabled.data.some((row) => row.code === language.code) || language.code === current,
+  );
 
   const choose = (code: LanguageCode) => {
     setLanguage(code);
@@ -36,7 +47,7 @@ export default function LanguageScreen() {
           {STRINGS.hi.chooseLanguage}
         </AppText>
 
-        {LANGUAGES.map((language) => {
+        {shown.map((language) => {
           const isSelected = language.code === current;
           return (
             <View key={language.code} style={[styles.row, isSelected && styles.rowSelected]}>

@@ -1,10 +1,14 @@
-import { Tabs } from 'expo-router';
+import { Tabs, router, useSegments } from 'expo-router';
+import { useEffect } from 'react';
 import type { ColorValue } from 'react-native';
 
 import { useSessionCheck } from '../../src/api/auth';
+import { useProfile } from '../../src/api/profile';
+import { useIsLoggedIn } from '../../src/state/auth';
 import { Icon, type IconName } from '../../src/components/Icon';
 import { typefaceFor } from '../../src/fonts';
 import { useLanguage, useT } from '../../src/i18n/useT';
+import { useReminderSync } from '../../src/reminders/useReminderSync';
 import { useColors } from '../../src/theme';
 
 const tabIcon =
@@ -16,6 +20,17 @@ export default function TabsLayout() {
   const colors = useColors();
   const face = typefaceFor(useLanguage());
   useSessionCheck();
+  useReminderSync();
+  const segments = useSegments();
+  const loggedIn = useIsLoggedIn();
+  const profile = useProfile();
+  // A farmer who has entered the code but not their details is brought back to those questions.
+  useEffect(() => {
+    const onATab = segments[0] === '(tabs)';
+    if (onATab && loggedIn && profile.isSuccess && profile.data.detailsCompleted !== true) {
+      router.replace('/setup');
+    }
+  }, [segments, loggedIn, profile.isSuccess, profile.data]);
 
   return (
     <Tabs

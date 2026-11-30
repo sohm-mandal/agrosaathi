@@ -1,9 +1,31 @@
 server:
-  port: 8081
+  port: 8082
 
 spring:
   application:
     name: agro-worker
+  datasource:
+    url: ${AGRO_DB_URL:jdbc:postgresql://localhost:5432/agro}
+    username: ${AGRO_DB_USER:agro}
+    password: ${AGRO_DB_PASSWORD:agro}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+
+agro:
+  storage:
+    dir: ${AGRO_STORAGE_DIR:data/files}
+  jobs:
+    enabled: ${AGRO_JOBS_ENABLED:true}
+    poll-ms: ${AGRO_JOBS_POLL_MS:5000}
+  gemini:
+    api-key: ${AGRO_GEMINI_API_KEY:}
+    model: ${AGRO_GEMINI_MODEL:gemini-2.5-flash}
+  youtube:
+    client-id: ${AGRO_YOUTUBE_CLIENT_ID:}
+    client-secret: ${AGRO_YOUTUBE_CLIENT_SECRET:}
+    refresh-token: ${AGRO_YOUTUBE_REFRESH_TOKEN:}
 
 management:
   endpoints:

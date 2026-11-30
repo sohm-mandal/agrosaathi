@@ -1,7 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { useLanguage, useT } from '../i18n/useT';
-import { speak } from '../speech/speak';
+import { speak, stopSpeaking, subscribeSpeech } from '../speech/speak';
 import { minTapSize, radius, useColors } from '../theme';
 import { Icon } from './Icon';
 
@@ -9,6 +10,9 @@ interface SpeakButtonProps {
   text: string;
   tone?: 'light' | 'dark';
 }
+
+/** How long the speaker icon stays before it becomes a stop cross. */
+const STOP_DELAY_MS = 1000;
 
 const layout = StyleSheet.create({
   button: {
@@ -26,12 +30,36 @@ export function SpeakButton({ text, tone = 'dark' }: SpeakButtonProps) {
   const t = useT();
   const colors = useColors();
   const isLight = tone === 'light';
+  const mine = useRef<number | null>(null);
+  const [activeId, setActiveId] = useState<number | null>(null);
+  const [canStop, setCanStop] = useState(false);
+  const playing = mine.current !== null && mine.current === activeId;
+
+  useEffect(() => subscribeSpeech(setActiveId), []);
+
+  useEffect(() => {
+    if (!playing) {
+      setCanStop(false);
+      return;
+    }
+    setCanStop(false);
+    const timer = setTimeout(() => setCanStop(true), STOP_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [playing, activeId]);
+
+  const onPress = () => {
+    if (canStop) {
+      stopSpeaking();
+      return;
+    }
+    mine.current = speak(text, language);
+  };
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${t('listen')}: ${text}`}
-      onPress={() => speak(text, language)}
+      accessibilityLabel={canStop ? t('stopAudio') : `${t('listen')}: ${text}`}
+      onPress={onPress}
       hitSlop={8}
       style={({ pressed }) => [
         layout.button,
@@ -39,7 +67,7 @@ export function SpeakButton({ text, tone = 'dark' }: SpeakButtonProps) {
         pressed && layout.pressed,
       ]}
     >
-      <Icon name="speaker" size={26} color={colors.primary} />
+      <Icon name={canStop ? 'close' : 'speaker'} size={26} color={canStop ? colors.danger : colors.primary} />
     </Pressable>
   );
 }

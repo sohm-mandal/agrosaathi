@@ -28,4 +28,27 @@ public class CropName {
 
     protected CropName() {
     }
+
+    public CropName(UUID id, Crop crop, String languageCode, String name) {
+        this.id = id;
+        this.crop = crop;
+        this.languageCode = languageCode;
+        this.name = name;
+    }
+
+    public Crop getCrop() {
+        return crop;
+    }
+
+    public String getLanguageCode() {
+        return languageCode;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void rename(String name) {
+        this.name = name;
+    }
 }
