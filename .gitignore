@@ -3,6 +3,7 @@ build/
 out/
 node_modules/
 .ai/
+.cursor/
 .env
 .env.*
 *.iml
