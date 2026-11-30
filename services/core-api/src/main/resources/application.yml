@@ -1,0 +1,28 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: agro-core-api
+  datasource:
+    url: ${AGRO_DB_URL:jdbc:postgresql://localhost:5432/agro}
+    username: ${AGRO_DB_USER:agro}
+    password: ${AGRO_DB_PASSWORD:agro}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+agro:
+  auth:
+    otp-sender: ${AGRO_OTP_SENDER:log}
+  cors:
+    allowed-origins: ${AGRO_CORS_ALLOWED_ORIGINS:http://localhost:8081,http://localhost:19006}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

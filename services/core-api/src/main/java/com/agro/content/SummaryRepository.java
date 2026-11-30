@@ -1,0 +1,20 @@
+package com.agro.content;
+
+import java.util.List;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface SummaryRepository extends JpaRepository<Summary, UUID> {
+
+    @Query("""
+            select new com.agro.content.DocumentSummaryResponse(d.id, d.code, s.title)
+            from Summary s
+            join s.document d
+            where s.languageCode = :language
+              and s.status = com.agro.content.PublishStatus.PUBLISHED
+            order by s.title
+            """)
+    List<DocumentSummaryResponse> findPublished(@Param("language") String language);
+}
