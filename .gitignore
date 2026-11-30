@@ -2,6 +2,7 @@
 build/
 out/
 node_modules/
+.ai/
 .env
 .env.*
 *.iml
