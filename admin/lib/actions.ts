@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { API_URL, api, errorMessage } from './api';
-import type { SectionText, TitleText } from './types';
+import type { Placement, SectionText, TitleText } from './types';
 
 export async function sendCode(phone: string): Promise<{ error?: string }> {
   const response = await fetch(`${API_URL}/api/v1/auth/otp/request`, {
@@ -109,6 +109,16 @@ export async function sendBackSummary(id: string, version: number, note: string)
 
 export async function archiveSummary(id: string, version: number) {
   return postVersion(`/api/v1/admin/summaries/${id}/archive`, version);
+}
+
+export async function savePlacement(documentId: string, placement: Placement): Promise<{ error?: string }> {
+  const response = await api(`/api/v1/admin/guides/${documentId}/placement`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(placement),
+  });
+  if (!response.ok) return { error: await errorMessage(response) };
+  return {};
 }
 
 export async function saveCrop(formData: FormData): Promise<{ error?: string }> {

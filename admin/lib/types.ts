@@ -24,8 +24,21 @@ export interface GuideItem {
   languages: LanguageState[];
 }
 
+export interface Placement {
+  topic: string;
+  regionCode: string | null;
+  district: string | null;
+  cropIds: string[];
+}
+
+export interface RegionItem {
+  code: string;
+  name: string;
+}
+
 export interface SummaryBlock {
   id: string;
+  documentId: string;
   language: string;
   title: string;
   status: string;

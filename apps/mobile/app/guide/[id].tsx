@@ -24,16 +24,16 @@ import {
   useToggleSaved,
 } from '../../src/api/guide';
 import { AppText } from '../../src/components/AppText';
+import { BackButton } from '../../src/components/BackButton';
 import { BigButton } from '../../src/components/BigButton';
 import { Heading } from '../../src/components/Heading';
 import { Icon } from '../../src/components/Icon';
 import { QueryState } from '../../src/components/QueryState';
-import { SpeakButton } from '../../src/components/SpeakButton';
 import { TextField } from '../../src/components/TextField';
 import { useLanguage, useT } from '../../src/i18n/useT';
-import { speak } from '../../src/speech/speak';
+import { speak, stopSpeaking, subscribeSpeech } from '../../src/speech/speak';
 import { useAuth, useIsLoggedIn } from '../../src/state/auth';
-import { minTapSize, radius, spacing, useColors, useThemedStyles, type Palette } from '../../src/theme';
+import { cardSurface, minTapSize, radius, spacing, useColors, useThemedStyles, type Palette } from '../../src/theme';
 
 const PROGRESS_SAVE_DELAY_MS = 1500;
 /** A section counts as reached once its top is within this share of the screen height. */
@@ -44,28 +44,18 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.background },
     content: { padding: spacing.lg, gap: spacing.lg },
-    back: { minHeight: minTapSize, justifyContent: 'center' as const, alignSelf: 'flex-start' as const },
     saveRow: {
       minHeight: minTapSize,
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
       gap: spacing.sm,
-      borderRadius: radius.lg,
-      borderWidth: 1,
+      borderRadius: radius.pill,
+      borderWidth: 1.5,
       borderColor: colors.primary,
     },
-    section: { gap: spacing.sm },
-    bodyRow: { flexDirection: 'row' as const, alignItems: 'flex-start' as const, gap: spacing.sm },
-    bodyText: { flex: 1 },
-    card: {
-      gap: spacing.md,
-      padding: spacing.lg,
-      borderRadius: radius.lg,
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
+    section: { ...cardSurface(colors), gap: spacing.sm, padding: spacing.lg },
+    card: { ...cardSurface(colors), gap: spacing.md, padding: spacing.lg },
     answers: { flexDirection: 'row' as const, gap: spacing.md },
     answer: { flex: 1 },
     link: { minHeight: minTapSize, justifyContent: 'center' as const, alignSelf: 'flex-start' as const },
@@ -109,6 +99,12 @@ export default function GuideScreen() {
   const [reported, setReported] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pendingAnswer, setPendingAnswer] = useState<boolean | null>(null);
+  const [playingId, setPlayingId] = useState<number | null>(null);
+  const listenId = useRef<number | null>(null);
+
+  useEffect(() => subscribeSpeech(setPlayingId), []);
+  // The guide is the only place that reads aloud, so stop when the farmer leaves it.
+  useEffect(() => stopSpeaking, []);
 
   const scrollRef = useRef<ScrollViewInstance>(null);
   const viewportHeight = useRef(0);
@@ -213,6 +209,15 @@ export default function GuideScreen() {
   const listenText = guide.data
     ? [guide.data.title, ...guide.data.sections.map((section) => `${section.heading}. ${section.body}`)].join('\n')
     : '';
+  const listening = listenId.current !== null && listenId.current === playingId;
+
+  const onListen = () => {
+    if (listening) {
+      stopSpeaking();
+      return;
+    }
+    listenId.current = speak(listenText, language);
+  };
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -226,11 +231,7 @@ export default function GuideScreen() {
         }}
         keyboardShouldPersistTaps="handled"
       >
-        <Pressable accessibilityRole="button" onPress={leave} style={styles.back}>
-          <AppText variant="strong" tone="primary">
-            {t('back')}
-          </AppText>
-        </Pressable>
+        <BackButton onPress={leave} />
 
         {notFound ? (
           <View style={styles.card}>
@@ -255,7 +256,11 @@ export default function GuideScreen() {
                 {guide.data.publishedBy}
               </AppText>
             ) : null}
-            <BigButton label={t('listen')} onPress={() => speak(listenText, language)} />
+            <BigButton
+              icon={listening ? 'close' : 'speaker'}
+              label={listening ? t('stopAudio') : t('listen')}
+              onPress={onListen}
+            />
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ selected: isSaved, busy: toggleSaved.isPending }}
@@ -278,12 +283,7 @@ export default function GuideScreen() {
             {sections.map((section, index) => (
               <View key={index} style={styles.section} onLayout={onSectionLayout(index)}>
                 <Heading text={section.heading} size="section" />
-                <View style={styles.bodyRow}>
-                  <AppText variant="body" style={styles.bodyText}>
-                    {section.body}
-                  </AppText>
-                  <SpeakButton text={section.body} />
-                </View>
+                <AppText variant="body">{section.body}</AppText>
               </View>
             ))}
 
@@ -296,10 +296,10 @@ export default function GuideScreen() {
               ) : (
                 <View style={styles.answers}>
                   <View style={styles.answer}>
-                    <BigButton label={t('yes')} onPress={() => onAnswer(true)} loading={pendingAnswer === true} disabled={sendFeedback.isPending && pendingAnswer !== true} />
+                    <BigButton kind="secondary" label={t('yes')} onPress={() => onAnswer(true)} loading={pendingAnswer === true} disabled={sendFeedback.isPending && pendingAnswer !== true} />
                   </View>
                   <View style={styles.answer}>
-                    <BigButton label={t('no')} onPress={() => onAnswer(false)} loading={pendingAnswer === false} disabled={sendFeedback.isPending && pendingAnswer !== false} />
+                    <BigButton kind="secondary" label={t('no')} onPress={() => onAnswer(false)} loading={pendingAnswer === false} disabled={sendFeedback.isPending && pendingAnswer !== false} />
                   </View>
                 </View>
               )}

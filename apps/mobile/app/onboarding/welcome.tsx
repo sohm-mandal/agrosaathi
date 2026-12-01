@@ -6,8 +6,7 @@ import { AppText } from '../../src/components/AppText';
 import { Icon, type IconName } from '../../src/components/Icon';
 import { LANGUAGES } from '../../src/i18n/languages';
 import { STRINGS } from '../../src/i18n/strings';
-import { speak } from '../../src/speech/speak';
-import { minTapSize, radius, spacing, useColors, useThemedStyles, type Palette } from '../../src/theme';
+import { radius, spacing, useColors, useThemedStyles, type Palette } from '../../src/theme';
 
 const HERO_IMAGE = require('../../assets/photos/home-hero-wheat.jpg');
 
@@ -87,15 +86,6 @@ export default function WelcomeScreen() {
                 <AppText variant="body" language={language.code} style={styles.taglineText}>
                   {text}
                 </AppText>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${STRINGS[language.code].listen}: ${language.nativeName}`}
-                  onPress={() => speak(text, language.code)}
-                  hitSlop={8}
-                  style={({ pressed }) => [styles.speaker, pressed && styles.pressed]}
-                >
-                  <Icon name="speaker" size={26} color={colors.primary} />
-                </Pressable>
               </View>
             );
           })}
@@ -161,22 +151,13 @@ const makeStyles = (colors: Palette) =>
       alignItems: 'center' as const,
       gap: spacing.sm,
       paddingVertical: spacing.sm,
-      paddingLeft: spacing.md,
-      paddingRight: spacing.xs,
+      paddingHorizontal: spacing.md,
       borderRadius: radius.lg,
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,
     },
     taglineText: { flex: 1 },
-    speaker: {
-      width: minTapSize - 8,
-      height: minTapSize - 8,
-      borderRadius: radius.pill,
-      backgroundColor: colors.primarySoft,
-      alignItems: 'center' as const,
-      justifyContent: 'center' as const,
-    },
     footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.sm },
     cta: {
       minHeight: 76,

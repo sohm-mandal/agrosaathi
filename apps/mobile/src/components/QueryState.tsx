@@ -1,10 +1,8 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useT } from '../i18n/useT';
-import { minTapSize, radius, spacing, useColors, useThemedStyles, type Palette } from '../theme';
+import { cardSurface, minTapSize, radius, spacing, useColors, useThemedStyles, type Palette } from '../theme';
 import { AppText } from './AppText';
-import { SpeakButton } from './SpeakButton';
-
 interface QueryStateProps {
   isLoading: boolean;
   isError: boolean;
@@ -16,10 +14,7 @@ interface QueryStateProps {
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     box: {
-      backgroundColor: colors.surface,
-      borderRadius: radius.lg,
-      borderWidth: 1,
-      borderColor: colors.border,
+      ...cardSurface(colors),
       padding: spacing.lg,
       gap: spacing.md,
       alignItems: 'center' as const,
@@ -30,7 +25,7 @@ const makeStyles = (colors: Palette) =>
     retry: {
       minHeight: minTapSize,
       alignSelf: 'stretch' as const,
-      borderRadius: radius.md,
+      borderRadius: radius.pill,
       backgroundColor: colors.danger,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
@@ -61,7 +56,6 @@ export function QueryState({ isLoading, isError, isEmpty, emptyText, onRetry }: 
           <AppText variant="strong" tone="danger" style={styles.copy}>
             {t('loadError')}
           </AppText>
-          <SpeakButton text={t('loadError')} />
         </View>
         <Pressable accessibilityRole="button" onPress={onRetry} style={styles.retry}>
           <AppText variant="strong" tone="primaryText">
@@ -78,7 +72,6 @@ export function QueryState({ isLoading, isError, isEmpty, emptyText, onRetry }: 
         <AppText variant="body" style={styles.copy}>
           {emptyText}
         </AppText>
-        <SpeakButton text={emptyText} />
       </View>
     );
   }

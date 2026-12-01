@@ -1,5 +1,8 @@
 import Link from 'next/link';
 
+import { PageHeader } from '../../../../components/page-header';
+import { PlacementPanel } from '../../../../components/placement-panel';
+import { StatusPill } from '../../../../components/status-pill';
 import { apiJson } from '../../../../lib/api';
 import type { SummaryBlock } from '../../../../lib/types';
 import { SummaryEditor } from './editor';
@@ -10,20 +13,31 @@ export default async function ReviewDetailPage({ params }: { params: Promise<{ i
 
   return (
     <>
-      <p><Link href="/review">Back to the queue</Link></p>
-      <h1>{summary.title}</h1>
-      <p className="muted">
-        {summary.language} · {summary.status}
-        {summary.aiGenerated ? ' · AI draft' : ''}
-        {summary.publishedBy ? ` · Published by ${summary.publishedBy}` : ''}
-      </p>
-      {summary.reviewNote ? <p>Last note: {summary.reviewNote}</p> : null}
+      <Link className="back-link" href="/review">← Back to the queue</Link>
+      <PageHeader
+        title={summary.title}
+        subtitle={
+          <span className="row">
+            <span className="lang">{summary.language}</span>
+            <StatusPill status={summary.status} />
+            {summary.aiGenerated ? <span className="badge">AI draft</span> : null}
+            {summary.publishedBy ? <span className="muted">Published by {summary.publishedBy}</span> : null}
+          </span>
+        }
+      />
+      {summary.reviewNote ? (
+        <div className="note">
+          <strong>Last review note</strong>
+          <span>{summary.reviewNote}</span>
+        </div>
+      ) : null}
       <SummaryEditor
         id={summary.id}
         title={summary.title}
         version={summary.version}
         status={summary.status}
         sections={summary.sections}
+        placement={<PlacementPanel documentId={summary.documentId} />}
       />
     </>
   );

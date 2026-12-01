@@ -9,7 +9,6 @@ import { AppText } from '../../src/components/AppText';
 import { Icon } from '../../src/components/Icon';
 import { LANGUAGES, type LanguageCode } from '../../src/i18n/languages';
 import { STRINGS } from '../../src/i18n/strings';
-import { speak } from '../../src/speech/speak';
 import { usePrefs } from '../../src/state/prefs';
 import { minTapSize, radius, spacing, useColors, useThemedStyles, type Palette } from '../../src/theme';
 
@@ -62,14 +61,6 @@ export default function LanguageScreen() {
                 </AppText>
                 {isSelected && <Icon name="check" size={26} color={colors.primary} />}
               </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${STRINGS[language.code].listen}: ${language.nativeName}`}
-                onPress={() => speak(STRINGS[language.code].chooseLanguage, language.code)}
-                style={styles.speaker}
-              >
-                <Icon name="speaker" size={26} color={colors.primary} />
-              </Pressable>
             </View>
           );
         })}
@@ -91,7 +82,7 @@ const makeStyles = (colors: Palette) =>
       borderWidth: 1,
       borderColor: colors.border,
       paddingLeft: spacing.lg,
-      paddingRight: spacing.sm,
+      paddingRight: spacing.xs,
     },
     rowSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
     choice: {
@@ -101,11 +92,5 @@ const makeStyles = (colors: Palette) =>
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingRight: spacing.md,
-    },
-    speaker: {
-      width: minTapSize,
-      height: minTapSize,
-      alignItems: 'center',
-      justifyContent: 'center',
     },
   });

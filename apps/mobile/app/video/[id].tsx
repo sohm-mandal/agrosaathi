@@ -7,11 +7,12 @@ import YoutubePlayer from 'react-native-youtube-iframe';
 import { postJson } from '../../src/api/client';
 import { useVideos } from '../../src/api/queries';
 import { AppText } from '../../src/components/AppText';
+import { BackButton } from '../../src/components/BackButton';
 import { Heading } from '../../src/components/Heading';
 import { QueryState } from '../../src/components/QueryState';
 import { useLanguage, useT } from '../../src/i18n/useT';
 import { useAuth } from '../../src/state/auth';
-import { minTapSize, spacing, useThemedStyles, type Palette } from '../../src/theme';
+import { spacing, useThemedStyles, type Palette } from '../../src/theme';
 
 export default function VideoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -30,9 +31,7 @@ export default function VideoScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.content}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/explore'))} style={styles.back}>
-          <AppText variant="strong" tone="primary">{t('back')}</AppText>
-        </Pressable>
+        <BackButton onPress={() => (router.canGoBack() ? router.back() : router.replace('/explore'))} />
         <QueryState
           isLoading={videos.isLoading}
           isError={videos.isError}
@@ -69,5 +68,4 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.background },
     content: { padding: spacing.lg, gap: spacing.md },
-    back: { minHeight: minTapSize, justifyContent: 'center' },
   });

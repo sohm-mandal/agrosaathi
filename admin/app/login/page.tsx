@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { Icon } from '../../components/icons';
 import { ThemeSwitch } from '../../components/theme-switch';
 import { sendCode, verifyCode } from '../../lib/actions';
 
@@ -14,67 +15,102 @@ export default function LoginPage() {
 
   return (
     <main className="login-screen">
-      <div className="login-top">
-        <ThemeSwitch />
-      </div>
-      <section className="login-card">
+      <section className="login-hero" aria-hidden="true">
         <div className="brand">
-          <span className="mark" aria-hidden="true">Ag</span>
+          <span className="mark"><Icon name="crop" size={20} /></span>
           <div>
             <strong>Agro</strong>
-            <span>Admin</span>
+            <span>Admin console</span>
           </div>
         </div>
-        <h1>Sign in</h1>
-        <p className="muted">Use the mobile number that was added as an admin.</p>
-        {error ? <p className="error">{error}</p> : null}
-        {sent ? (
-          <form
-            className="stack"
-            data-pending={pending ? 'true' : undefined}
-            onSubmit={async (event) => {
-              event.preventDefault();
-              setPending(true);
-              try {
-                const result = await verifyCode(phone, code);
-                if (result?.error) setError(result.error);
-              } finally {
-                setPending(false);
-              }
-            }}
-          >
-            <label>
-              Code sent to {phone}
-              <input value={code} onChange={(event) => setCode(event.target.value)} inputMode="numeric" autoComplete="one-time-code" required />
-            </label>
-            <button type="submit">Sign in</button>
-          </form>
-        ) : (
-          <form
-            className="stack"
-            data-pending={pending ? 'true' : undefined}
-            onSubmit={async (event) => {
-              event.preventDefault();
-              setPending(true);
-              try {
-                const result = await sendCode(phone);
-                if (result.error) setError(result.error);
-                else {
-                  setError('');
-                  setSent(true);
+        <div className="hero-copy">
+          <h2>Trusted advice for every farmer, in their own language.</h2>
+          <p>Review guides, publish videos, and see what farmers need next.</p>
+        </div>
+        <ul className="hero-points">
+          <li><Icon name="review" size={16} /> Review AI drafts before farmers see them</li>
+          <li><Icon name="language" size={16} /> Hindi, Punjabi, Marathi, and English</li>
+          <li><Icon name="eye" size={16} /> Track reads, questions, and video views</li>
+        </ul>
+      </section>
+
+      <section className="login-panel">
+        <div className="login-top">
+          <ThemeSwitch />
+        </div>
+        <div className="login-card">
+          <h1>{sent ? 'Enter your code' : 'Welcome back'}</h1>
+          <p className="muted">
+            {sent ? `We sent a 6-digit code to ${phone}.` : 'Sign in with the mobile number that was added as an admin.'}
+          </p>
+          {error ? <p className="error">{error}</p> : null}
+          {sent ? (
+            <form
+              className="stack"
+              data-pending={pending ? 'true' : undefined}
+              onSubmit={async (event) => {
+                event.preventDefault();
+                setPending(true);
+                try {
+                  const result = await verifyCode(phone, code);
+                  if (result?.error) setError(result.error);
+                } finally {
+                  setPending(false);
                 }
-              } finally {
-                setPending(false);
-              }
-            }}
-          >
-            <label>
-              Mobile number
-              <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" required />
-            </label>
-            <button type="submit">Send code</button>
-          </form>
-        )}
+              }}
+            >
+              <label>
+                Code
+                <input
+                  className="code-input"
+                  value={code}
+                  onChange={(event) => setCode(event.target.value)}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  required
+                />
+              </label>
+              <button type="submit">Sign in</button>
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => {
+                  setSent(false);
+                  setCode('');
+                  setError('');
+                }}
+              >
+                Use a different number
+              </button>
+            </form>
+          ) : (
+            <form
+              className="stack"
+              data-pending={pending ? 'true' : undefined}
+              onSubmit={async (event) => {
+                event.preventDefault();
+                setPending(true);
+                try {
+                  const result = await sendCode(phone);
+                  if (result.error) setError(result.error);
+                  else {
+                    setError('');
+                    setSent(true);
+                  }
+                } finally {
+                  setPending(false);
+                }
+              }}
+            >
+              <label>
+                Mobile number
+                <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" placeholder="98765 43210" required />
+              </label>
+              <button type="submit">Send code</button>
+            </form>
+          )}
+        </div>
       </section>
     </main>
   );

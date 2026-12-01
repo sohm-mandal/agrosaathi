@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.agro.auth.AppUserRepository;
 import com.agro.auth.OtpSender;
+import com.agro.catalog.CropRepository;
 import com.agro.core.AgroApplication;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -49,6 +50,9 @@ class AdminApiTest {
     @Autowired
     private AdminUserRepository admins;
 
+    @Autowired
+    private CropRepository crops;
+
     @MockitoBean
     private OtpSender otpSender;
 
@@ -59,6 +63,84 @@ class AdminApiTest {
         mvc.perform(get("/api/v1/admin/me").header("Authorization", bearer))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("forbidden"));
+    }
+
+    @Test
+    void placesAGuideInATopicStateAndDistrict() throws Exception {
+        String bearer = login();
+        makeAdmin();
+        String id = json.readTree(mvc.perform(multipart("/api/v1/admin/guides")
+                        .file(pdf("seeds.pdf"))
+                        .param("code", "ludhiana-seeds")
+                        .param("sourceTitle", "Ludhiana seeds")
+                        .param("languages", "en")
+                        .header("Authorization", bearer))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString()).get("id").asText();
+        String cropId = crops.findAll().get(0).getId().toString();
+
+        mvc.perform(get("/api/v1/admin/guides/" + id + "/placement").header("Authorization", bearer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.topic").value("general"))
+                .andExpect(jsonPath("$.regionCode").isEmpty())
+                .andExpect(jsonPath("$.cropIds").isEmpty());
+
+        mvc.perform(put("/api/v1/admin/guides/" + id + "/placement")
+                        .header("Authorization", bearer)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"topic\":\"seeds\",\"regionCode\":\"punjab\",\"district\":\"  Ludhiana \",\"cropIds\":[\""
+                                + cropId + "\",\"" + cropId + "\"]}"))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/v1/admin/guides/" + id + "/placement").header("Authorization", bearer))
+                .andExpect(jsonPath("$.topic").value("seeds"))
+                .andExpect(jsonPath("$.regionCode").value("punjab"))
+                .andExpect(jsonPath("$.district").value("Ludhiana"))
+                .andExpect(jsonPath("$.cropIds.length()").value(1));
+
+        mvc.perform(put("/api/v1/admin/guides/" + id + "/placement")
+                        .header("Authorization", bearer)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"topic\":\"seeds\",\"regionCode\":\"punjab\",\"cropIds\":[]}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/v1/admin/guides/" + id + "/placement").header("Authorization", bearer))
+                .andExpect(jsonPath("$.district").isEmpty())
+                .andExpect(jsonPath("$.cropIds").isEmpty());
+    }
+
+    @Test
+    void rejectsAPlacementThatDoesNotMakeSense() throws Exception {
+        String bearer = login();
+        makeAdmin();
+        String id = json.readTree(mvc.perform(multipart("/api/v1/admin/guides")
+                        .file(pdf("pests.pdf"))
+                        .param("code", "pest-note")
+                        .param("sourceTitle", "Pest note")
+                        .param("languages", "en")
+                        .header("Authorization", bearer))
+                .andReturn()
+                .getResponse()
+                .getContentAsString()).get("id").asText();
+        String url = "/api/v1/admin/guides/" + id + "/placement";
+
+        mvc.perform(put(url).header("Authorization", bearer).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"topic\":\"weather\",\"cropIds\":[]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("invalid_request"));
+        mvc.perform(put(url).header("Authorization", bearer).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"topic\":\"pests\",\"district\":\"Ludhiana\",\"cropIds\":[]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("invalid_request"));
+        mvc.perform(put(url).header("Authorization", bearer).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"topic\":\"pests\",\"regionCode\":\"atlantis\",\"cropIds\":[]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("unknown_region"));
+        mvc.perform(put(url).header("Authorization", bearer).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"topic\":\"pests\",\"cropIds\":[\"" + java.util.UUID.randomUUID() + "\"]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("invalid_request"));
     }
 
     @Test

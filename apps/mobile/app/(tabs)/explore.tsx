@@ -1,18 +1,20 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useDocuments, useVideos } from '../../src/api/queries';
 import { AppText } from '../../src/components/AppText';
 import { DocumentRow } from '../../src/components/DocumentRow';
 import { Heading } from '../../src/components/Heading';
+import { Icon } from '../../src/components/Icon';
 import { QueryState } from '../../src/components/QueryState';
 import { useLanguage, useT } from '../../src/i18n/useT';
-import { minTapSize, radius, spacing, useThemedStyles, type Palette } from '../../src/theme';
+import { cardSurface, minTapSize, radius, spacing, useColors, useThemedStyles, type Palette } from '../../src/theme';
 
 export default function ExploreScreen() {
   const language = useLanguage();
   const t = useT();
+  const colors = useColors();
   const documents = useDocuments(language);
   const videos = useVideos(language);
   const styles = useThemedStyles(makeStyles);
@@ -40,9 +42,20 @@ export default function ExploreScreen() {
           onRetry={() => videos.refetch()}
         />
         {videos.data?.map((video) => (
-          <Pressable key={video.id} style={styles.video} onPress={() => router.push(`/video/${video.id}`)}>
-            <AppText variant="strong">{video.title}</AppText>
-            <AppText variant="body" tone="muted">{video.expertName}</AppText>
+          <Pressable
+            key={video.id}
+            accessibilityRole="button"
+            accessibilityLabel={video.title}
+            style={({ pressed }) => [styles.video, pressed && styles.pressed]}
+            onPress={() => router.push(`/video/${video.id}`)}
+          >
+            <View style={styles.play}>
+              <Icon name="play" size={28} color={colors.accent} />
+            </View>
+            <View style={styles.videoText}>
+              <AppText variant="strong">{video.title}</AppText>
+              <AppText variant="caption" tone="muted">{video.expertName}</AppText>
+            </View>
           </Pressable>
         ))}
       </ScrollView>
@@ -55,12 +68,21 @@ const makeStyles = (colors: Palette) =>
     safe: { flex: 1, backgroundColor: colors.background },
     content: { padding: spacing.lg, gap: spacing.md },
     video: {
-      minHeight: minTapSize,
-      padding: spacing.lg,
-      borderRadius: radius.lg,
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.border,
-      gap: spacing.sm,
+      ...cardSurface(colors),
+      minHeight: minTapSize + 24,
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      gap: spacing.md,
+      padding: spacing.md,
     },
+    play: {
+      width: minTapSize - 4,
+      height: minTapSize - 4,
+      borderRadius: radius.lg,
+      backgroundColor: colors.accentSoft,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+    },
+    videoText: { flex: 1, gap: spacing.xs },
+    pressed: { opacity: 0.85 },
   });

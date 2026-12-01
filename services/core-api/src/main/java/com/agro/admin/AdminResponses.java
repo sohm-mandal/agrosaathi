@@ -25,8 +25,13 @@ public final class AdminResponses {
     public record GuideItem(UUID id, String code, String sourceTitle, LocalDateTime createdAt, List<LanguageState> languages) {
     }
 
+    /** Where a guide shows: one topic, the crops it is about, and a state or district when it is local. */
+    public record Placement(String topic, String regionCode, String district, List<UUID> cropIds) {
+    }
+
     public record SummaryBlock(
             UUID id,
+            UUID documentId,
             String language,
             String title,
             String status,

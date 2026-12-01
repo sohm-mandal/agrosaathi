@@ -81,7 +81,10 @@ class CatalogApiTest {
         mvc.perform(get("/api/v1/documents").param("lang", "hi"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.code == 'hd-3226')].title").value("गेहूं HD-3226"))
-                .andExpect(jsonPath("$[?(@.code == 'how-to-use')]", hasSize(1)));
+                .andExpect(jsonPath("$[?(@.code == 'how-to-use')].topic").value("general"))
+                .andExpect(jsonPath("$[?(@.code == 'check-seed-bag')].topic").value("seeds"))
+                .andExpect(jsonPath("$[?(@.code == 'cotton-seed')].cropIds[0]")
+                        .value("11111111-1111-4111-8111-111111111101"));
 
         mvc.perform(get("/api/v1/documents").param("lang", "pa"))
                 .andExpect(status().isOk())

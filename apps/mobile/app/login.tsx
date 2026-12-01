@@ -8,7 +8,6 @@ import { ApiError } from '../src/api/client';
 import { AppText } from '../src/components/AppText';
 import { BigButton } from '../src/components/BigButton';
 import { Heading } from '../src/components/Heading';
-import { SpeakButton } from '../src/components/SpeakButton';
 import { typefaceFor } from '../src/fonts';
 import type { StringKey } from '../src/i18n/strings';
 import { useLanguage, useT } from '../src/i18n/useT';
@@ -133,7 +132,6 @@ export default function LoginScreen() {
             <AppText variant="body" style={styles.hintText}>
               {hint}
             </AppText>
-            <SpeakButton text={hint} />
           </View>
 
           {step === 'phone' ? (
@@ -176,7 +174,6 @@ export default function LoginScreen() {
               <AppText variant="body" tone="danger" style={styles.errorText}>
                 {t(errorKey)}
               </AppText>
-              <SpeakButton text={t(errorKey)} />
             </View>
           ) : null}
 

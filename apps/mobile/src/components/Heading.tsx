@@ -2,7 +2,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { spacing } from '../theme';
 import { AppText } from './AppText';
-import { SpeakButton } from './SpeakButton';
 
 interface HeadingProps {
   text: string;
@@ -15,7 +14,6 @@ export function Heading({ text, size = 'title' }: HeadingProps) {
       <AppText accessibilityRole="header" variant={size === 'section' ? 'section' : 'title'} style={styles.text}>
         {text}
       </AppText>
-      <SpeakButton text={text} />
     </View>
   );
 }

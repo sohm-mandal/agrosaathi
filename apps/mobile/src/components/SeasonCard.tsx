@@ -8,24 +8,17 @@ import { isMonthInWindow, monthOf, startsAfter } from '../calendar/months';
 import { useLanguage, useT } from '../i18n/useT';
 import { useIsLoggedIn } from '../state/auth';
 import { usePrefs } from '../state/prefs';
-import { radius, spacing, useThemedStyles, type Palette } from '../theme';
+import { spacing, useThemedStyles, type Palette } from '../theme';
 import { AppText } from './AppText';
 import { BigButton } from './BigButton';
+import { Card } from './Card';
 import { Heading } from './Heading';
-import { SpeakButton } from './SpeakButton';
 import { TaskRow } from './TaskRow';
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     section: { gap: spacing.md },
-    prompt: {
-      gap: spacing.md,
-      padding: spacing.lg,
-      borderRadius: radius.lg,
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
+    prompt: { backgroundColor: colors.accentSoft, borderColor: colors.accentSoft },
     promptRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: spacing.sm },
     promptText: { flex: 1 },
   });
@@ -40,15 +33,14 @@ function Prompt({ text, actionLabel, onPress }: PromptProps) {
   const styles = useThemedStyles(makeStyles);
 
   return (
-    <View style={styles.prompt}>
+    <Card style={styles.prompt}>
       <View style={styles.promptRow}>
-        <AppText variant="body" style={styles.promptText}>
+        <AppText variant="strong" style={styles.promptText}>
           {text}
         </AppText>
-        <SpeakButton text={text} />
       </View>
       <BigButton label={actionLabel} onPress={onPress} />
-    </View>
+    </Card>
   );
 }
 
@@ -90,8 +82,10 @@ export function SeasonCard() {
     return (
       <View style={styles.section}>
         <Heading text={t('thisSeason')} size="section" />
-        <AppText variant="body">{t('noCalendar')}</AppText>
-        <BigButton label={t('openCalendar')} onPress={() => router.push('/calendar')} />
+        <Card>
+          <AppText variant="body">{t('noCalendar')}</AppText>
+          <BigButton icon="calendar" kind="secondary" label={t('openCalendar')} onPress={() => router.push('/calendar')} />
+        </Card>
       </View>
     );
   }
@@ -112,7 +106,7 @@ export function SeasonCard() {
       {next.map((task) => (
         <TaskRow key={`${task.cropId}-${task.taskType}-next`} task={task} cropName={cropName(task.cropId)} />
       ))}
-      <BigButton label={t('openCalendar')} onPress={() => router.push('/calendar')} />
+      <BigButton icon="calendar" kind="secondary" label={t('openCalendar')} onPress={() => router.push('/calendar')} />
     </View>
   );
 }

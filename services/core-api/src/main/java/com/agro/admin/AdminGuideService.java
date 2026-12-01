@@ -1,7 +1,11 @@
 package com.agro.admin;
 
+import com.agro.catalog.CropRepository;
 import com.agro.content.Document;
+import com.agro.content.DocumentCrop;
+import com.agro.content.DocumentCropRepository;
 import com.agro.content.DocumentRepository;
+import com.agro.content.GuideTopic;
 import com.agro.content.InvalidTransitionException;
 import com.agro.content.PublishStatus;
 import com.agro.content.SummarizationJob;
@@ -10,6 +14,7 @@ import com.agro.content.Summary;
 import com.agro.content.SummaryRepository;
 import com.agro.content.SummarySection;
 import com.agro.content.SummarySectionRepository;
+import com.agro.region.RegionGuard;
 import com.agro.shared.JobStatus;
 import com.agro.shared.api.InvalidRequestException;
 import com.agro.shared.language.SupportedLanguage;
@@ -24,6 +29,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +42,9 @@ public class AdminGuideService {
     private final SummarySectionRepository sections;
     private final SummarizationJobRepository jobs;
     private final SupportedLanguageRepository languages;
+    private final DocumentCropRepository documentCrops;
+    private final CropRepository crops;
+    private final RegionGuard regions;
     private final FileStorage storage;
     private final Clock clock;
     private final long maxPdfBytes;
@@ -46,6 +55,9 @@ public class AdminGuideService {
             SummarySectionRepository sections,
             SummarizationJobRepository jobs,
             SupportedLanguageRepository languages,
+            DocumentCropRepository documentCrops,
+            CropRepository crops,
+            RegionGuard regions,
             FileStorage storage,
             Clock clock,
             @Value("${agro.storage.max-pdf-bytes}") long maxPdfBytes) {
@@ -54,6 +66,9 @@ public class AdminGuideService {
         this.sections = sections;
         this.jobs = jobs;
         this.languages = languages;
+        this.documentCrops = documentCrops;
+        this.crops = crops;
+        this.regions = regions;
         this.storage = storage;
         this.clock = clock;
         this.maxPdfBytes = maxPdfBytes;
@@ -102,6 +117,40 @@ public class AdminGuideService {
                 document.getSourceFileKey() != null,
                 summaryBlocks,
                 jobBlocks);
+    }
+
+    @Transactional(readOnly = true)
+    public AdminResponses.Placement placement(UUID id) {
+        Document document = documents.findById(id).orElseThrow(() -> new NotFoundException("Guide not found"));
+        List<UUID> cropIds = documentCrops.findByIdDocumentId(id).stream().map(DocumentCrop::getCropId).toList();
+        return new AdminResponses.Placement(
+                document.getTopic(), document.getRegionCode(), document.getDistrict(), cropIds);
+    }
+
+    /**
+     * Sets where a guide shows. No state means everywhere. A state alone means that state. A district needs a state.
+     * Crops left empty mean every crop. This applies to every language of the guide.
+     */
+    @Transactional
+    public void place(UUID id, String rawTopic, String rawRegion, String rawDistrict, List<UUID> rawCropIds) {
+        Document document = documents.findById(id).orElseThrow(() -> new NotFoundException("Guide not found"));
+        GuideTopic topic = GuideTopic.find(rawTopic).orElseThrow(() -> new InvalidRequestException("Unknown topic"));
+        String region = rawRegion == null || rawRegion.isBlank() ? null : regions.requireKnown(rawRegion);
+        String district = TextRules.optional(rawDistrict, 64);
+        if (district != null) {
+            if (region == null) {
+                throw new InvalidRequestException("Choose a state before a district");
+            }
+            district = district.replaceAll("\\s+", " ");
+        }
+        List<UUID> cropIds = rawCropIds == null ? List.of() : rawCropIds.stream().distinct().toList();
+        if (crops.findAllById(cropIds).size() != cropIds.size()) {
+            throw new InvalidRequestException("Unknown crop");
+        }
+        document.placeAt(topic, region, district);
+        documentCrops.deleteByIdDocumentId(id);
+        documentCrops.flush();
+        documentCrops.saveAll(cropIds.stream().map(cropId -> new DocumentCrop(id, cropId)).collect(Collectors.toList()));
     }
 
     @Transactional(readOnly = true)
@@ -212,6 +261,7 @@ public class AdminGuideService {
                 .toList();
         return new AdminResponses.SummaryBlock(
                 summary.getId(),
+                summary.getDocument().getId(),
                 summary.getLanguageCode(),
                 summary.getTitle(),
                 summary.getStatus().name(),

@@ -20,6 +20,18 @@ public class Document {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    /** seeds, fertilizer, pests, machines, or general. General guides are not inside a topic tile. */
+    @Column(nullable = false, length = 16)
+    private String topic = "general";
+
+    /** Set only when the advice is true in this state alone. */
+    @Column(name = "region_code", length = 32)
+    private String regionCode;
+
+    /** Set only when the advice is true in this district alone. Always inside regionCode. */
+    @Column(length = 64)
+    private String district;
+
     @Column(name = "source_title", length = 256)
     private String sourceTitle;
 
@@ -54,6 +66,24 @@ public class Document {
 
     public String getCode() {
         return code;
+    }
+
+    public String getTopic() {
+        return topic;
+    }
+
+    public String getRegionCode() {
+        return regionCode;
+    }
+
+    public String getDistrict() {
+        return district;
+    }
+
+    public void placeAt(GuideTopic topic, String regionCode, String district) {
+        this.topic = topic.code();
+        this.regionCode = regionCode;
+        this.district = district;
     }
 
     public String getSourceTitle() {

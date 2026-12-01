@@ -149,6 +149,7 @@ public class AdminReviewService {
                 .toList();
         return new AdminResponses.SummaryBlock(
                 summary.getId(),
+                summary.getDocument().getId(),
                 summary.getLanguageCode(),
                 summary.getTitle(),
                 summary.getStatus().name(),

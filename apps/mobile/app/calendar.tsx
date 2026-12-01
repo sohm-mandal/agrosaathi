@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useCalendar, type CropTask } from '../src/api/calendar';
 import { useProfile, useRegions } from '../src/api/profile';
 import { useCrops } from '../src/api/queries';
 import { AppText } from '../src/components/AppText';
+import { BackButton } from '../src/components/BackButton';
 import { BigButton } from '../src/components/BigButton';
 import { Heading } from '../src/components/Heading';
 import { QueryState } from '../src/components/QueryState';
@@ -14,13 +15,12 @@ import { isMonthInWindow, monthOf } from '../src/calendar/months';
 import { useLanguage, useT } from '../src/i18n/useT';
 import { useIsLoggedIn } from '../src/state/auth';
 import { usePrefs } from '../src/state/prefs';
-import { minTapSize, spacing, useThemedStyles, type Palette } from '../src/theme';
+import { spacing, useThemedStyles, type Palette } from '../src/theme';
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.background },
     content: { padding: spacing.lg, gap: spacing.md },
-    back: { minHeight: minTapSize, justifyContent: 'center' as const, alignSelf: 'flex-start' as const },
     group: { gap: spacing.sm },
   });
 
@@ -99,11 +99,7 @@ export default function CalendarScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Pressable accessibilityRole="button" onPress={leave} style={styles.back}>
-          <AppText variant="strong" tone="primary">
-            {t('back')}
-          </AppText>
-        </Pressable>
+        <BackButton onPress={leave} />
         <Heading text={t('calendarTitle')} />
         {body}
       </ScrollView>

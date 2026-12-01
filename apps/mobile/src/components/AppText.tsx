@@ -6,7 +6,7 @@ import type { LanguageCode } from '../i18n/languages';
 import { useColors, type Palette } from '../theme';
 
 type Variant = 'hero' | 'title' | 'name' | 'section' | 'body' | 'strong' | 'caption' | 'button';
-type Tone = 'text' | 'muted' | 'primary' | 'onPhoto' | 'danger' | 'primaryText';
+type Tone = 'text' | 'muted' | 'primary' | 'onPhoto' | 'danger' | 'primaryText' | 'accent';
 
 const SPEC: Record<Variant, { size: number; line: number; weight: TypeWeight }> = {
   hero: { size: 34, line: 44, weight: 'bold' },
@@ -25,6 +25,7 @@ function toneColor(palette: Palette, tone: Tone): string {
   if (tone === 'onPhoto') return palette.onPhoto;
   if (tone === 'danger') return palette.danger;
   if (tone === 'primaryText') return palette.primaryText;
+  if (tone === 'accent') return palette.accent;
   return palette.text;
 }
 

@@ -17,11 +17,11 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     input: {
       minHeight: minTapSize + 12,
-      paddingHorizontal: spacing.md,
+      paddingHorizontal: spacing.lg,
       paddingVertical: spacing.sm,
       borderRadius: radius.lg,
       backgroundColor: colors.surface,
-      borderWidth: 1,
+      borderWidth: 1.5,
       borderColor: colors.border,
       color: colors.text,
       fontSize: 20,

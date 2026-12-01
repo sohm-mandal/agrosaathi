@@ -16,7 +16,7 @@ public interface SavedDocumentRepository extends JpaRepository<SavedDocument, UU
 
     /** Newest first. Guides with no published summary in the language are left out. */
     @Query("""
-            select new com.agro.content.DocumentSummaryResponse(d.id, d.code, s.title)
+            select new com.agro.content.DocumentSummaryResponse(d.id, d.code, s.title, d.topic, d.regionCode, d.district)
             from SavedDocument sd
             join sd.document d
             join Summary s on s.document = d

@@ -17,7 +17,7 @@ import { useLanguage, useT } from '../../src/i18n/useT';
 import { ensureReminderPermission, remindersSupported } from '../../src/reminders/notifications';
 import { useAuth } from '../../src/state/auth';
 import { usePrefs } from '../../src/state/prefs';
-import { minTapSize, radius, spacing, useColors, useThemedStyles, type Palette } from '../../src/theme';
+import { cardSurface, minTapSize, spacing, useColors, useThemedStyles, type Palette } from '../../src/theme';
 
 interface SettingRowProps {
   label: string;
@@ -63,17 +63,16 @@ function SettingRow({ label, value, actionLabel, onPress, busy = false }: Settin
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.background },
-    content: { padding: spacing.md, gap: spacing.md },
+    content: { padding: spacing.lg, gap: spacing.md },
     row: {
+      ...cardSurface(colors),
       minHeight: minTapSize + 24,
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       gap: spacing.sm,
-      padding: spacing.md,
-      borderRadius: radius.lg,
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.border,
+      paddingVertical: spacing.md,
+      paddingLeft: spacing.lg,
+      paddingRight: spacing.md,
     },
     pressed: { opacity: 0.7 },
     rowText: { flex: 1, gap: spacing.xs },

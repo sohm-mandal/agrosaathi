@@ -8,6 +8,8 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -60,6 +62,24 @@ public class AdminGuideController {
             @PathVariable UUID id) {
         access.require(authorization);
         return guides.get(id);
+    }
+
+    @GetMapping("/guides/{id}/placement")
+    public AdminResponses.Placement placement(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @PathVariable UUID id) {
+        access.require(authorization);
+        return guides.placement(id);
+    }
+
+    @PutMapping("/guides/{id}/placement")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void place(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @PathVariable UUID id,
+            @RequestBody AdminResponses.Placement request) {
+        access.require(authorization);
+        guides.place(id, request.topic(), request.regionCode(), request.district(), request.cropIds());
     }
 
     @GetMapping(value = "/guides/{id}/source", produces = MediaType.APPLICATION_PDF_VALUE)

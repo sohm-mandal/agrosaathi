@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError } from '../src/api/client';
 import { useProfile, useRegions, useSaveProfile } from '../src/api/profile';
 import { AppText } from '../src/components/AppText';
+import { BackButton } from '../src/components/BackButton';
 import { BigButton } from '../src/components/BigButton';
 import { Heading } from '../src/components/Heading';
 import { Icon } from '../src/components/Icon';
@@ -23,7 +24,6 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.background },
     content: { padding: spacing.lg, gap: spacing.md },
-    back: { minHeight: minTapSize, justifyContent: 'center' as const, alignSelf: 'flex-start' as const },
     option: {
       minHeight: minTapSize,
       flexDirection: 'row' as const,
@@ -138,15 +138,7 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Pressable
-          accessibilityRole="button"
-          onPress={leave}
-          style={styles.back}
-        >
-          <AppText variant="strong" tone="primary">
-            {t('back')}
-          </AppText>
-        </Pressable>
+        <BackButton onPress={leave} />
         <Heading text={setup ? t('yourFarmNext') : t('myFarm')} />
 
         {setup ? null : (

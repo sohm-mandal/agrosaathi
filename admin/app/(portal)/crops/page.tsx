@@ -1,4 +1,5 @@
 import { ActionForm } from '../../../components/action-form';
+import { PageHeader } from '../../../components/page-header';
 import { saveCrop } from '../../../lib/actions';
 import { apiJson } from '../../../lib/api';
 import type { CropItem } from '../../../lib/types';
@@ -23,10 +24,11 @@ export default async function CropsPage() {
 
   return (
     <>
-      <div className="page-head">
-        <h1>Crops</h1>
-        <p className="muted">{crops.length} saved</p>
-      </div>
+      <PageHeader
+        title="Crops"
+        subtitle="Names farmers see in each language. Hide a crop instead of deleting it, because farmers keep it in their saved list."
+        actions={<span className="count-chip">{crops.length} crops</span>}
+      />
       <div className="crop-grid">
         {crops.map((crop) => (
           <ActionForm key={crop.id} action={saveCrop} className="crop-card">
@@ -36,11 +38,13 @@ export default async function CropsPage() {
               <strong>{crop.names.en || crop.code}</strong>
               <span>{crop.code}</span>
             </div>
-            <label className="check">
-              <span><input type="checkbox" name="active" defaultChecked={crop.active} /> Shown to farmers</span>
+            <label className="toggle">
+              <input type="checkbox" name="active" defaultChecked={crop.active} />
+              <span className="toggle-track" aria-hidden="true" />
+              <span>Shown to farmers</span>
             </label>
             <Names crop={crop} />
-            <button type="submit">Save</button>
+            <button type="submit" className="secondary">Save</button>
           </ActionForm>
         ))}
         <ActionForm action={saveCrop} className="crop-card add">

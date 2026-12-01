@@ -15,6 +15,13 @@ export interface DocumentSummary {
   id: string;
   code: string;
   title: string;
+  /** seeds, fertilizer, pests, machines, or general. */
+  topic?: string;
+  /** Set only when the guide is true in that state alone. */
+  regionCode?: string | null;
+  district?: string | null;
+  /** Empty when the guide is for every crop. */
+  cropIds?: string[];
 }
 
 export function useCrops(language: LanguageCode) {

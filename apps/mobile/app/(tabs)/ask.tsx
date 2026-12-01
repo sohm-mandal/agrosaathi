@@ -8,11 +8,10 @@ import { AppText } from '../../src/components/AppText';
 import { BigButton } from '../../src/components/BigButton';
 import { Heading } from '../../src/components/Heading';
 import { Icon } from '../../src/components/Icon';
-import { SpeakButton } from '../../src/components/SpeakButton';
 import { TextField } from '../../src/components/TextField';
 import { useLanguage, useT } from '../../src/i18n/useT';
 import { useAuth, useIsLoggedIn } from '../../src/state/auth';
-import { radius, spacing, useColors, useThemedStyles, type Palette } from '../../src/theme';
+import { cardSurface, radius, spacing, useColors, useThemedStyles, type Palette } from '../../src/theme';
 
 export default function AskScreen() {
   const t = useT();
@@ -37,7 +36,6 @@ export default function AskScreen() {
           <AppText variant="body" style={styles.noticeText}>
             {notice}
           </AppText>
-          <SpeakButton text={notice} />
         </View>
         {loggedIn ? (
           <>
@@ -83,19 +81,16 @@ const makeStyles = (colors: Palette) =>
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.cardBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
   notice: {
+    ...cardSurface(colors),
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     padding: spacing.lg,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
   noticeText: { flex: 1 },
   });
