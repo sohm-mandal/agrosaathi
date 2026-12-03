@@ -14,9 +14,10 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
       <h1>Review queue</h1>
       <div className="tabs">
         {STATUSES.map((item) => (
-          <Link key={item} href={`/review?status=${item}`}>{item.replace('_', ' ')}</Link>
+          <Link key={item} className={item === status ? 'active' : undefined} href={`/review?status=${item}`}>{item.replace('_', ' ')}</Link>
         ))}
       </div>
+      <div className="table-wrap">
       <table>
         <thead>
           <tr><th>Title</th><th>Language</th><th>Guide</th><th>Status</th><th></th></tr>
@@ -33,6 +34,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
           ))}
         </tbody>
       </table>
+      </div>
       {rows.length === 0 ? <p className="muted">Nothing in this list.</p> : null}
     </>
   );

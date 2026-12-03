@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -107,6 +108,7 @@ export default function GuideScreen() {
   const [reason, setReason] = useState('');
   const [reported, setReported] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [pendingAnswer, setPendingAnswer] = useState<boolean | null>(null);
 
   const scrollRef = useRef<ScrollViewInstance>(null);
   const viewportHeight = useRef(0);
@@ -180,9 +182,14 @@ export default function GuideScreen() {
   const onAnswer = (helpful: boolean) => {
     if (!requireLogin()) return;
     setFailed(false);
+    setPendingAnswer(helpful);
     sendFeedback.mutate(
       { documentId: id, helpful },
-      { onSuccess: () => setAnswered(true), onError: () => setFailed(true) },
+      {
+        onSuccess: () => setAnswered(true),
+        onError: () => setFailed(true),
+        onSettled: () => setPendingAnswer(null),
+      },
     );
   };
 
@@ -251,15 +258,21 @@ export default function GuideScreen() {
             <BigButton label={t('listen')} onPress={() => speak(listenText, language)} />
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ selected: isSaved }}
+              accessibilityState={{ selected: isSaved, busy: toggleSaved.isPending }}
               onPress={onSave}
               disabled={toggleSaved.isPending}
               style={({ pressed }) => [styles.saveRow, pressed && styles.pressed]}
             >
-              {isSaved ? <Icon name="check" size={26} color={colors.primary} /> : null}
-              <AppText variant="strong" tone="primary">
-                {isSaved ? t('saved') : t('save')}
-              </AppText>
+              {toggleSaved.isPending ? (
+                <ActivityIndicator color={colors.primary} />
+              ) : (
+                <>
+                  {isSaved ? <Icon name="check" size={26} color={colors.primary} /> : null}
+                  <AppText variant="strong" tone="primary">
+                    {isSaved ? t('saved') : t('save')}
+                  </AppText>
+                </>
+              )}
             </Pressable>
 
             {sections.map((section, index) => (
@@ -283,10 +296,10 @@ export default function GuideScreen() {
               ) : (
                 <View style={styles.answers}>
                   <View style={styles.answer}>
-                    <BigButton label={t('yes')} onPress={() => onAnswer(true)} disabled={sendFeedback.isPending} />
+                    <BigButton label={t('yes')} onPress={() => onAnswer(true)} loading={pendingAnswer === true} disabled={sendFeedback.isPending && pendingAnswer !== true} />
                   </View>
                   <View style={styles.answer}>
-                    <BigButton label={t('no')} onPress={() => onAnswer(false)} disabled={sendFeedback.isPending} />
+                    <BigButton label={t('no')} onPress={() => onAnswer(false)} loading={pendingAnswer === false} disabled={sendFeedback.isPending && pendingAnswer !== false} />
                   </View>
                 </View>
               )}
@@ -308,7 +321,8 @@ export default function GuideScreen() {
                   <BigButton
                     label={t('sendReport')}
                     onPress={onReport}
-                    disabled={flagGuide.isPending || reason.trim() === ''}
+                    loading={flagGuide.isPending}
+                    disabled={reason.trim() === ''}
                   />
                 </>
               ) : (

@@ -1,3 +1,4 @@
+import { SubmitButton } from '../../../../components/submit-button';
 import { archiveVideo, publishVideo, retryVideo } from '../../../../lib/actions';
 import { apiJson } from '../../../../lib/api';
 import type { VideoDetail } from '../../../../lib/types';
@@ -35,13 +36,13 @@ export default async function VideoDetailPage({ params }: { params: Promise<{ id
       </ul>
       <div className="row">
         {video.status === 'DRAFT' && video.uploadStatus === 'READY' ? (
-          <form action={publishVideo.bind(null, video.id)}><button type="submit">Publish</button></form>
+          <form action={publishVideo.bind(null, video.id)}><SubmitButton>Publish</SubmitButton></form>
         ) : null}
         {video.uploadStatus === 'FAILED' ? (
-          <form action={retryVideo.bind(null, video.id)}><button type="submit">Retry upload</button></form>
+          <form action={retryVideo.bind(null, video.id)}><SubmitButton>Retry upload</SubmitButton></form>
         ) : null}
         {video.status === 'PUBLISHED' ? (
-          <form action={archiveVideo.bind(null, video.id)}><button className="secondary" type="submit">Archive</button></form>
+          <form action={archiveVideo.bind(null, video.id)}><SubmitButton className="secondary">Archive</SubmitButton></form>
         ) : null}
       </div>
       {video.publishedBy ? <p>Published by {video.publishedBy}</p> : null}

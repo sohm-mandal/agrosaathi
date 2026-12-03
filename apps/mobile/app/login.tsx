@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CODE_DIGITS, PHONE_DIGITS, useRequestOtp, useVerifyOtp } from '../src/api/auth';
@@ -41,22 +41,29 @@ interface LinkButtonProps {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  loading?: boolean;
 }
 
-function LinkButton({ label, onPress, disabled = false }: LinkButtonProps) {
+function LinkButton({ label, onPress, disabled = false, loading = false }: LinkButtonProps) {
   const styles = useThemedStyles(makeStyles);
+  const colors = useColors();
+  const blocked = disabled || loading;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled: blocked, busy: loading }}
+      disabled={blocked}
       onPress={onPress}
       style={({ pressed }) => [styles.link, pressed && styles.pressed]}
     >
-      <AppText variant="strong" tone={disabled ? 'muted' : 'primary'}>
-        {label}
-      </AppText>
+      {loading ? (
+        <ActivityIndicator color={colors.primary} />
+      ) : (
+        <AppText variant="strong" tone={disabled ? 'muted' : 'primary'}>
+          {label}
+        </AppText>
+      )}
     </Pressable>
   );
 }
@@ -174,14 +181,25 @@ export default function LoginScreen() {
           ) : null}
 
           {step === 'phone' ? (
-            <BigButton label={t('sendCode')} onPress={sendCode} disabled={busy || digits.length !== PHONE_DIGITS} />
+            <BigButton
+              label={t('sendCode')}
+              onPress={sendCode}
+              loading={requestOtp.isPending}
+              disabled={digits.length !== PHONE_DIGITS}
+            />
           ) : (
             <>
-              <BigButton label={t('verify')} onPress={verifyCode} disabled={busy || code.length !== CODE_DIGITS} />
+              <BigButton
+                label={t('verify')}
+                onPress={verifyCode}
+                loading={verifyOtp.isPending}
+                disabled={code.length !== CODE_DIGITS}
+              />
               <LinkButton
                 label={secondsLeft > 0 ? `${t('resendIn')} ${secondsLeft}` : t('resendCode')}
                 onPress={sendCode}
-                disabled={busy || secondsLeft > 0}
+                loading={requestOtp.isPending}
+                disabled={secondsLeft > 0}
               />
               <LinkButton label={t('changeNumber')} onPress={changeNumber} disabled={busy} />
             </>

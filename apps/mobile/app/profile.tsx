@@ -235,7 +235,7 @@ export default function ProfileScreen() {
           </View>
         ) : null}
 
-        <BigButton label={setup ? t('done') : t('save')} onPress={submit} disabled={saveProfile.isPending || !loaded} />
+        <BigButton label={setup ? t('done') : t('save')} onPress={submit} loading={saveProfile.isPending} disabled={!loaded} />
       </ScrollView>
     </SafeAreaView>
   );

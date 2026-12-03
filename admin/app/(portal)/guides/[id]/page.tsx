@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { apiJson } from '../../../../lib/api';
+import { SubmitButton } from '../../../../components/submit-button';
 import { regenerate, retryJob, writeByHand } from '../../../../lib/actions';
 import type { GuideDetail } from '../../../../lib/types';
 import { RefreshWhileBusy } from './refresh';
@@ -25,10 +26,11 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ id
         </p>
       ))}
       <form action={writeByHand.bind(null, guide.id, 'en')}>
-        <button className="secondary" type="submit">Write the English summary by hand</button>
+        <SubmitButton className="secondary">Write the English summary by hand</SubmitButton>
       </form>
 
       <h2>Summarizing jobs</h2>
+      <div className="table-wrap">
       <table>
         <thead><tr><th>Language</th><th>Status</th><th>Tries</th><th>Error</th><th></th></tr></thead>
         <tbody>
@@ -40,16 +42,17 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ id
               <td>{job.lastError}</td>
               <td>
                 {job.status === 'FAILED' ? (
-                  <form action={retryJob.bind(null, job.id)}><button type="submit">Retry</button></form>
+                  <form action={retryJob.bind(null, job.id)}><SubmitButton>Retry</SubmitButton></form>
                 ) : null}
                 {job.language ? (
-                  <form action={regenerate.bind(null, guide.id, job.language)}><button className="secondary" type="submit">Regenerate</button></form>
+                  <form action={regenerate.bind(null, guide.id, job.language)}><SubmitButton className="secondary">Regenerate</SubmitButton></form>
                 ) : null}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
     </>
   );
 }

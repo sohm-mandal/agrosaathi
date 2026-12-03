@@ -132,7 +132,7 @@ export default function SetupScreen() {
                 {t(errorKey)}
               </AppText>
             ) : null}
-            <BigButton label={t('next')} onPress={submit} disabled={saveProfile.isPending || !filled} />
+            <BigButton label={t('next')} onPress={submit} loading={saveProfile.isPending} disabled={!filled} />
           </>
         ) : null}
       </ScrollView>

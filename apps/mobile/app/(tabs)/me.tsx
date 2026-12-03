@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useLogout } from '../../src/api/auth';
@@ -24,16 +24,19 @@ interface SettingRowProps {
   value: string;
   actionLabel: string;
   onPress: () => void;
+  busy?: boolean;
 }
 
-function SettingRow({ label, value, actionLabel, onPress }: SettingRowProps) {
+function SettingRow({ label, value, actionLabel, onPress, busy = false }: SettingRowProps) {
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ busy }}
       accessibilityLabel={`${label}: ${value}. ${actionLabel}`}
+      disabled={busy}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
@@ -43,10 +46,16 @@ function SettingRow({ label, value, actionLabel, onPress }: SettingRowProps) {
         </AppText>
         <AppText variant="strong">{value}</AppText>
       </View>
-      <AppText variant="strong" tone="primary">
-        {actionLabel}
-      </AppText>
-      <Icon name="chevron" size={28} color={colors.primary} />
+      {busy ? (
+        <ActivityIndicator color={colors.primary} />
+      ) : (
+        <>
+          <AppText variant="strong" tone="primary">
+            {actionLabel}
+          </AppText>
+          <Icon name="chevron" size={28} color={colors.primary} />
+        </>
+      )}
     </Pressable>
   );
 }
@@ -126,6 +135,7 @@ export default function MeScreen() {
             label={t('loggedInAs')}
             value={[profile.data?.firstName, profile.data?.lastName].filter(Boolean).join(' ') || phone}
             actionLabel={t('logOut')}
+            busy={logout.isPending}
             onPress={() => logout.mutate()}
           />
         ) : (

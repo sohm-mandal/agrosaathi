@@ -23,6 +23,7 @@ export function SummaryEditor({
   const [rows, setRows] = useState(sections);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
+  const [pending, setPending] = useState('');
   const editable = status === 'DRAFT' || status === 'IN_REVIEW';
 
   async function save() {
@@ -32,6 +33,7 @@ export function SummaryEditor({
       setVersion(result.version);
       setError('');
     }
+    return result;
   }
 
   return (
@@ -42,7 +44,7 @@ export function SummaryEditor({
         <input value={currentTitle} onChange={(event) => setTitle(event.target.value)} disabled={!editable} />
       </label>
       {rows.map((row, index) => (
-        <div key={index} className="stack">
+        <div key={index} className="stack section-block">
           <input
             value={row.heading}
             disabled={!editable}
@@ -57,22 +59,22 @@ export function SummaryEditor({
       ))}
       {editable ? (
         <div className="row">
-          <button type="button" onClick={() => setRows([...rows, { heading: '', body: '' }])}>Add section</button>
-          <button type="button" onClick={save}>Save</button>
-          {status === 'DRAFT' ? <button type="button" onClick={() => run(() => submitSummary(id, currentVersion))}>Submit</button> : null}
-          {status === 'IN_REVIEW' ? <button type="button" onClick={() => run(() => publishSummary(id, currentVersion))}>Publish</button> : null}
+          <button type="button" onClick={() => setRows([...rows, { heading: '', body: '' }])} disabled={pending !== ''}>Add section</button>
+          <button type="button" onClick={() => void run('save', save)} disabled={pending !== ''} aria-busy={pending === 'save'}>Save</button>
+          {status === 'DRAFT' ? <button type="button" onClick={() => void run('submit', () => submitSummary(id, currentVersion))} disabled={pending !== ''} aria-busy={pending === 'submit'}>Submit</button> : null}
+          {status === 'IN_REVIEW' ? <button type="button" onClick={() => void run('publish', () => publishSummary(id, currentVersion))} disabled={pending !== ''} aria-busy={pending === 'publish'}>Publish</button> : null}
         </div>
       ) : null}
       {status === 'IN_REVIEW' ? (
         <div className="row">
           <input value={note} onChange={(event) => setNote(event.target.value)} placeholder="What should change?" />
-          <button type="button" className="secondary" onClick={() => run(() => sendBackSummary(id, currentVersion, note))}>
+          <button type="button" className="secondary" onClick={() => void run('back', () => sendBackSummary(id, currentVersion, note))} disabled={pending !== ''} aria-busy={pending === 'back'}>
             Send back
           </button>
         </div>
       ) : null}
       {status === 'PUBLISHED' ? (
-        <button type="button" className="secondary" onClick={() => run(() => archiveSummary(id, currentVersion))}>
+        <button type="button" className="secondary" onClick={() => void run('archive', () => archiveSummary(id, currentVersion))} disabled={pending !== ''} aria-busy={pending === 'archive'}>
           Archive
         </button>
       ) : null}
@@ -83,8 +85,13 @@ export function SummaryEditor({
     setRows(rows.map((row, rowIndex) => (rowIndex === index ? next : row)));
   }
 
-  async function run(action: () => Promise<{ error?: string } | void>) {
-    const result = await action();
-    if (result && 'error' in result && result.error) setError(result.error);
+  async function run(name: string, action: () => Promise<{ error?: string } | void>) {
+    setPending(name);
+    try {
+      const result = await action();
+      if (result && 'error' in result && result.error) setError(result.error);
+    } finally {
+      setPending('');
+    }
   }
 }

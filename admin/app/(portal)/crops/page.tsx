@@ -3,16 +3,18 @@ import { saveCrop } from '../../../lib/actions';
 import { apiJson } from '../../../lib/api';
 import type { CropItem } from '../../../lib/types';
 
+const LANGUAGES = ['en', 'hi', 'pa', 'mr'];
+
 function Names({ crop }: { crop?: CropItem }) {
   return (
-    <>
-      {['en', 'hi', 'pa', 'mr'].map((language) => (
+    <div className="crop-names">
+      {LANGUAGES.map((language) => (
         <label key={language}>
-          {language} name
+          {language}
           <input name={`name_${language}`} defaultValue={crop?.names[language] ?? ''} required={language === 'en'} />
         </label>
       ))}
-    </>
+    </div>
   );
 }
 
@@ -21,22 +23,40 @@ export default async function CropsPage() {
 
   return (
     <>
-      <h1>Crops</h1>
-      {crops.map((crop) => (
-        <ActionForm key={crop.id} action={saveCrop}>
-          <input type="hidden" name="id" value={crop.id} />
-          <strong>{crop.code}</strong>
-          <label><span><input type="checkbox" name="active" defaultChecked={crop.active} /> Shown to farmers</span></label>
-          <Names crop={crop} />
-          <button type="submit">Save</button>
+      <div className="page-head">
+        <h1>Crops</h1>
+        <p className="muted">{crops.length} saved</p>
+      </div>
+      <div className="crop-grid">
+        {crops.map((crop) => (
+          <ActionForm key={crop.id} action={saveCrop} className="crop-card">
+            <input type="hidden" name="id" value={crop.id} />
+            <div className="crop-face">
+              <span className={crop.active ? 'badge' : 'badge off'}>{crop.active ? 'Shown' : 'Hidden'}</span>
+              <strong>{crop.names.en || crop.code}</strong>
+              <span>{crop.code}</span>
+            </div>
+            <label className="check">
+              <span><input type="checkbox" name="active" defaultChecked={crop.active} /> Shown to farmers</span>
+            </label>
+            <Names crop={crop} />
+            <button type="submit">Save</button>
+          </ActionForm>
+        ))}
+        <ActionForm action={saveCrop} className="crop-card add">
+          <div className="crop-face">
+            <span className="badge">New</span>
+            <strong>Add a crop</strong>
+            <span>English name is required</span>
+          </div>
+          <label>
+            Code
+            <input name="code" required />
+          </label>
+          <Names />
+          <button type="submit">Add crop</button>
         </ActionForm>
-      ))}
-      <h2>Add a crop</h2>
-      <ActionForm action={saveCrop}>
-        <label>Code<input name="code" required /></label>
-        <Names />
-        <button type="submit">Add crop</button>
-      </ActionForm>
+      </div>
     </>
   );
 }

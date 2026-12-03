@@ -64,6 +64,15 @@ class AuthApiTest {
     }
 
     @Test
+    void acceptsTheLocalAdminNumber() throws Exception {
+        mvc.perform(post("/api/v1/auth/otp/request")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"phone\":\"1234567890\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.resendAfterSeconds").value(30));
+    }
+
+    @Test
     void rejectsAnInvalidPhoneNumber() throws Exception {
         mvc.perform(post("/api/v1/auth/otp/request")
                         .contentType(MediaType.APPLICATION_JSON)

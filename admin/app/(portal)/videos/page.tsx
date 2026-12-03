@@ -8,10 +8,11 @@ export default async function VideosPage() {
 
   return (
     <>
-      <div className="row">
+      <div className="page-head">
         <h1>Videos</h1>
         <Link className="button" href="/videos/new">New video</Link>
       </div>
+      <div className="table-wrap">
       <table>
         <thead><tr><th>Code</th><th>Expert</th><th>Status</th><th>YouTube</th><th>Privacy</th></tr></thead>
         <tbody>
@@ -26,6 +27,7 @@ export default async function VideosPage() {
           ))}
         </tbody>
       </table>
+      </div>
     </>
   );
 }

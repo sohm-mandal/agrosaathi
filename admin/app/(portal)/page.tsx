@@ -14,10 +14,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <div className="row">
+      <div className="page-head">
         <h1>Last {days} days</h1>
-        <Link href="/?days=7">7 days</Link>
-        <Link href="/?days=30">30 days</Link>
+        <div className="seg">
+          <Link className={days === '7' ? 'active' : undefined} href="/?days=7">7 days</Link>
+          <Link className={days === '30' ? 'active' : undefined} href="/?days=30">30 days</Link>
+        </div>
       </div>
       <div className="cards">
         <div className="card"><span>Waiting for review</span><strong>{overview.summaries.IN_REVIEW ?? 0}</strong></div>
@@ -28,7 +30,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       <h2>Questions by language</h2>
-      <ul>
+      <ul className="chips">
         {overview.questionsByLanguage.map((row) => (
           <li key={row.language}>{row.language}: {row.count}</li>
         ))}
@@ -65,6 +67,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 function StatTable({ headers, rows }: { headers: string[]; rows: string[][] }) {
   if (rows.length === 0) return <p className="muted">Nothing yet.</p>;
   return (
+    <div className="table-wrap">
     <table>
       <thead>
         <tr>{headers.map((header) => <th key={header}>{header}</th>)}</tr>
@@ -75,5 +78,6 @@ function StatTable({ headers, rows }: { headers: string[]; rows: string[][] }) {
         ))}
       </tbody>
     </table>
+    </div>
   );
 }

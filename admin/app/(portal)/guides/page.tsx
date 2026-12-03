@@ -8,10 +8,11 @@ export default async function GuidesPage() {
 
   return (
     <>
-      <div className="row">
+      <div className="page-head">
         <h1>Guides</h1>
         <Link className="button" href="/guides/new">New guide</Link>
       </div>
+      <div className="table-wrap">
       <table>
         <thead><tr><th>Code</th><th>Source</th><th>Languages</th></tr></thead>
         <tbody>
@@ -31,6 +32,7 @@ export default async function GuidesPage() {
           ))}
         </tbody>
       </table>
+      </div>
     </>
   );
 }

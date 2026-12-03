@@ -23,6 +23,7 @@ export default function AskScreen() {
   const token = useAuth((state) => state.token);
   const [question, setQuestion] = useState('');
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
   const notice = loggedIn ? (sent ? t('askSent') : t('askComingSoon')) : t('askNeedsLogin');
 
   return (
@@ -50,12 +51,16 @@ export default function AskScreen() {
             />
             <BigButton
               label={t('askSend')}
+              loading={sending}
               disabled={question.trim().length === 0}
               onPress={() => {
-                void postJson('/api/v1/questions', { text: question.trim(), lang: language }, token).then(() => {
-                  setQuestion('');
-                  setSent(true);
-                });
+                setSending(true);
+                void postJson('/api/v1/questions', { text: question.trim(), lang: language }, token)
+                  .then(() => {
+                    setQuestion('');
+                    setSent(true);
+                  })
+                  .finally(() => setSending(false));
               }}
             />
           </>

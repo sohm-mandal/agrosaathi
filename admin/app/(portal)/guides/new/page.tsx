@@ -5,7 +5,7 @@ const LANGUAGES = ['hi', 'pa', 'mr', 'en'];
 
 export default function NewGuidePage() {
   return (
-    <>
+    <div className="center-page">
       <h1>New guide</h1>
       <ActionForm action={createGuide}>
         <label>Code<input name="code" required /></label>
@@ -20,6 +20,6 @@ export default function NewGuidePage() {
         <label>Source PDF<input type="file" name="file" accept="application/pdf" required /></label>
         <button type="submit">Create and summarize</button>
       </ActionForm>
-    </>
+    </div>
   );
 }
